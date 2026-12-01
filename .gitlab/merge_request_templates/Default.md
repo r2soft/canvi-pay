@@ -20,4 +20,3 @@ Autor:
 Revisor (outra pessoa, não o autor):
 - [ ] Revisei o diff inteiro e o checklist acima
 - [ ] Aprovei no GitLab antes do merge
-
