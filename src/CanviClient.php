@@ -234,11 +234,14 @@ class CanviClient implements CanviClientInterface
     private function getTokenStorage(): TokenStorage
     {
         if ($this->tokenStorage === null) {
-            $this->tokenStorage = new TokenStorage(
-                sys_get_temp_dir() . '/canvi-tokens',
-                $this->apiKey ?? 'default',
-                $this->logger
-            );
+            $dir = sys_get_temp_dir() . '/canvi-tokens';
+
+            // Versões anteriores usavam a própria apiKey como identificador: apaga essa entrada do arquivo
+            if (!empty($this->apiKey)) {
+                (new TokenStorage($dir, $this->apiKey))->clearToken();
+            }
+
+            $this->tokenStorage = new TokenStorage($dir, TokenStorage::identifierFor($this->apiKey));
         }
 
         return $this->tokenStorage;

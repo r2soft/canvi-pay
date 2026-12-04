@@ -36,6 +36,14 @@ final class TokenStorage
         }
     }
 
+    /**
+     * Identificador do token de uma credencial: hash da apiKey, para ela não ser gravada em texto puro.
+     */
+    public static function identifierFor(?string $apiKey): string
+    {
+        return $apiKey === null || $apiKey === '' ? 'default' : 'sha256:' . hash('sha256', $apiKey);
+    }
+
     public function getTokenFilePath(): string
     {
         return rtrim($this->storagePath, '/') . '/' . self::TOKEN_FILENAME;
