@@ -89,6 +89,14 @@ final class TokenStorage implements TokenStorageInterface
         return new self($pdo, $identifier ?? 'default', $walletId ?? 'default', $schema, $logger);
     }
 
+    /**
+     * Identificador do token de uma credencial: hash da apiKey, para ela não ser gravada em texto puro.
+     */
+    public static function identifierFor(?string $apiKey): string
+    {
+        return $apiKey === null || $apiKey === '' ? 'default' : 'sha256:' . hash('sha256', $apiKey);
+    }
+
     private function resolveTableName(?string $schema, string $table): string
     {
         $this->assertValidName($table, 'nome da tabela');
@@ -146,6 +154,11 @@ final class TokenStorage implements TokenStorageInterface
             $row = $stmt->fetch();
 
             if ($row === false) {
+                return null;
+            }
+
+            // Token de outra credencial na mesma wallet: não reutiliza; o próximo saveToken() substitui a linha
+            if (!hash_equals($this->identifier, (string) $row['identifier'])) {
                 return null;
             }
 

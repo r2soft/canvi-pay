@@ -275,4 +275,4 @@ CREATE TABLE IF NOT EXISTS <schema>.canvi_tokens (
     PRIMARY KEY (wallet_id)
 );
 ```
-O controle é por `wallet_id`: apenas um token por wallet. O `identifier` é armazenado para referência (padrão: `apiKey` ou `default`). Informe o `walletId` no construtor do `CanviClient` (padrão `default`). Múltiplas aplicações/servidores podem compartilhar a tabela desde que usem wallets distintas. Garanta que o usuário do banco tenha permissão de leitura/escrita nessa tabela.
+O controle é por `wallet_id`: apenas um token por wallet. O `identifier` é o hash da `apiKey` (ou `default`, sem chave): o token só é reutilizado pela mesma credencial. Ao criar um `TokenStorage` próprio, nunca use uma credencial como `identifier`; use `TokenStorage::identifierFor($apiKey)`. Informe o `walletId` no construtor do `CanviClient` (padrão `default`). Múltiplas aplicações/servidores podem compartilhar a tabela desde que usem wallets distintas. Garanta que o usuário do banco tenha permissão de leitura/escrita nessa tabela.

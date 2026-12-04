@@ -244,7 +244,7 @@ class CanviClient implements CanviClientInterface
     {
         if ($this->tokenStorage === null) {
             $this->tokenStorage = TokenStorage::fromEnv(
-                $this->apiKey ?? 'default',
+                TokenStorage::identifierFor($this->apiKey),
                 $this->logger,
                 $this->walletId ?? 'default'
             );

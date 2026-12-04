@@ -95,4 +95,41 @@ class TokenStorageTest extends TestCase
         $this->assertSame('token-A', $walletA->loadToken()['token']);
         $this->assertNull($walletB->loadToken());
     }
+
+    public function testIdentifierForNaoExpoeAChave(): void
+    {
+        $id = TokenStorage::identifierFor('segredo-da-conta');
+
+        $this->assertStringNotContainsString('segredo-da-conta', $id);
+        $this->assertSame($id, TokenStorage::identifierFor('segredo-da-conta'));
+        $this->assertNotSame($id, TokenStorage::identifierFor('outro-segredo'));
+        $this->assertSame('default', TokenStorage::identifierFor(null));
+        $this->assertSame('default', TokenStorage::identifierFor(''));
+    }
+
+    public function testTokenDeOutraCredencialNaoEReutilizado(): void
+    {
+        $contaA = new TokenStorage($this->pdo, TokenStorage::identifierFor('segredo-A'), 'default');
+        $contaB = new TokenStorage($this->pdo, TokenStorage::identifierFor('segredo-B'), 'default');
+
+        $contaA->saveToken('token-A', 3600);
+
+        $this->assertNull($contaB->loadToken());
+        $this->assertSame('token-A', $contaA->loadToken()['token']);
+    }
+
+    public function testLinhaAntigaComChaveEmTextoPuroESubstituida(): void
+    {
+        (new TokenStorage($this->pdo, 'segredo-A', 'default'))->saveToken('token-antigo', 3600);
+
+        $novo = new TokenStorage($this->pdo, TokenStorage::identifierFor('segredo-A'), 'default');
+        $this->assertNull($novo->loadToken());
+
+        $novo->saveToken('token-novo', 3600);
+        $this->assertSame('token-novo', $novo->loadToken()['token']);
+        $this->assertSame(
+            [TokenStorage::identifierFor('segredo-A')],
+            $this->pdo->query('SELECT identifier FROM canvi_tokens')->fetchAll(PDO::FETCH_COLUMN)
+        );
+    }
 }
